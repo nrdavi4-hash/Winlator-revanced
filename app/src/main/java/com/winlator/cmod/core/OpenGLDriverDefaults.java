@@ -100,11 +100,15 @@ public final class OpenGLDriverDefaults {
         return !isAdreno825(renderer, soc);
     }
 
+    // Detects the top-tier Snapdragon GPU class that should NOT default to Freedreno/Turnip.
+    // Covers the Snapdragon 8 Elite Gen 5 (SM8850 / Adreno 840) in addition to the
+    // original SM8735 / Adreno 825 match.
     static boolean isAdreno825(String renderer, String soc) {
         String gpu = renderer == null ? "" : renderer.toLowerCase(Locale.ROOT);
         String model = soc == null ? "" : soc.toLowerCase(Locale.ROOT);
-        return model.contains("sm8735") || (gpu.contains("adreno") &&
-                java.util.regex.Pattern.compile("(?<![0-9])825(?![0-9])").matcher(gpu).find());
+        if (model.contains("sm8735") || model.contains("sm8850")) return true;
+        if (!gpu.contains("adreno")) return false;
+        return java.util.regex.Pattern.compile("(?<![0-9])(825|840)(?![0-9])").matcher(gpu).find();
     }
 
     public static boolean isTurnipDriver(String version) {
